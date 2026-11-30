@@ -1,7 +1,7 @@
 import React from 'react';
 import { Heart, ShoppingBag } from 'lucide-react';
 import { motion } from 'motion/react';
-import { ProductItem } from '../data/catalog';
+import type { ProductItem } from '../data/catalog';
 import { SmartImage } from './SmartImage';
 
 interface ProductCardProps {

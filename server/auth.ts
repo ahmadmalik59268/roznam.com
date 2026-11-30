@@ -27,10 +27,22 @@ export interface AuthenticatedRequest extends Request {
 }
 
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
-const SESSION_SIGNING_KEY =
-  process.env.SESSION_SECRET && process.env.SESSION_SECRET.trim().length >= 16
-    ? process.env.SESSION_SECRET.trim()
-    : crypto.randomBytes(32).toString('hex');
+const EPHEMERAL_DEV_KEY = crypto.randomBytes(32).toString('hex');
+
+function getSessionSigningKey(): string {
+  const explicit = process.env.SESSION_SECRET?.trim();
+  if (explicit && explicit.length >= 16) {
+    return explicit;
+  }
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (serviceKey && serviceKey.length >= 20) {
+    return crypto
+      .createHmac('sha256', serviceKey)
+      .update('rooznam-session-signing-v1')
+      .digest('hex');
+  }
+  return EPHEMERAL_DEV_KEY;
+}
 
 const revokedTokenIds = new Set<string>();
 
@@ -65,7 +77,7 @@ export function verifyPassword(password: string, salt: string, storedHash: strin
 
 function signSegment(payloadBase64: string): string {
   return crypto
-    .createHmac('sha256', SESSION_SIGNING_KEY)
+    .createHmac('sha256', getSessionSigningKey())
     .update(payloadBase64)
     .digest('base64url');
 }

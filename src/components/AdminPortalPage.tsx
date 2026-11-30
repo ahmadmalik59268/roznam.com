@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Eye, EyeOff, KeyRound, ShieldCheck } from 'lucide-react';
 import { motion } from 'motion/react';
-import { api, AuthStatus, AuthUser } from '../lib/api';
+import { api } from '../lib/api';
+import type { AuthStatus, AuthUser } from '../lib/api';
 import { RooznamLogo } from './Icons';
 
 interface AdminPortalPageProps {

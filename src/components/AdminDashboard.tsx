@@ -30,15 +30,14 @@ import {
   buildWhatsAppUrl,
   CATEGORIES,
   formatPKR,
-  PlacedOrder,
-  ProductItem,
 } from '../data/catalog';
-import {
+import type { PlacedOrder, ProductItem } from '../data/catalog';
+import { api } from '../lib/api';
+import type {
   AdminCustomerItem,
   AdminMessageItem,
   AdminOverviewData,
   AdminProductItem,
-  api,
   AuthUser,
   ProductMutationPayload,
   SubscriberItem,

@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, SlidersHorizontal } from 'lucide-react';
 import { motion } from 'motion/react';
-import { ALL_PRODUCTS, CATEGORIES, ProductItem } from '../data/catalog';
+import { ALL_PRODUCTS, CATEGORIES } from '../data/catalog';
+import type { ProductItem } from '../data/catalog';
 import { ProductCard } from './ProductCard';
 
 interface ShopCatalogViewProps {

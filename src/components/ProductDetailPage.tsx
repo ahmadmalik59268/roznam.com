@@ -19,9 +19,9 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ALL_PRODUCTS,
   buildWhatsAppUrl,
-  ProductItem,
   SIZE_GUIDE_ROWS,
 } from '../data/catalog';
+import type { ProductItem } from '../data/catalog';
 import { WhatsAppIcon } from './Icons';
 import { ProductCard } from './ProductCard';
 import { SmartImage } from './SmartImage';

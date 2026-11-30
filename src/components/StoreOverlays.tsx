@@ -20,12 +20,11 @@ import {
   CUSTOMIZED_BANNER_IMAGE,
   formatPKR,
   FREE_DELIVERY_THRESHOLD,
-  PlacedOrder,
   POLICY_CONTENT,
-  ProductItem,
   SIZE_GUIDE_ROWS,
   WHATSAPP_DISPLAY,
 } from '../data/catalog';
+import type { PlacedOrder, ProductItem } from '../data/catalog';
 import { WhatsAppIcon } from './Icons';
 import { SmartImage } from './SmartImage';
 

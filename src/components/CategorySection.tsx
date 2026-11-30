@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { CATEGORIES, CategoryItem } from '../data/catalog';
+import { CATEGORIES } from '../data/catalog';
+import type { CategoryItem } from '../data/catalog';
 import { SmartImage } from './SmartImage';
 
 interface CategorySectionProps {

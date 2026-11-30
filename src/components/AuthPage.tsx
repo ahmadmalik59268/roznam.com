@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { motion } from 'motion/react';
 import { buildWhatsAppUrl, WHATSAPP_DISPLAY } from '../data/catalog';
-import { api, AuthUser } from '../lib/api';
+import { api } from '../lib/api';
+import type { AuthUser } from '../lib/api';
 
 export type AuthTab = 'login' | 'signup';
 

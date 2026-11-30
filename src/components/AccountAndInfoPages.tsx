@@ -18,13 +18,13 @@ import {
   CUSTOMIZED_BANNER_IMAGE,
   formatPKR,
   PAKISTAN_CITIES,
-  PlacedOrder,
   POLICY_CONTENT,
-  ProductItem,
   SUPPORT_EMAIL,
   WHATSAPP_DISPLAY,
 } from '../data/catalog';
-import { api, AuthUser } from '../lib/api';
+import type { PlacedOrder, ProductItem } from '../data/catalog';
+import { api } from '../lib/api';
+import type { AuthUser } from '../lib/api';
 import { WhatsAppIcon } from './Icons';
 import { SmartImage } from './SmartImage';
 

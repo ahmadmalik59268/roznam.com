@@ -18,13 +18,14 @@ import {
   formatPKR,
   FREE_DELIVERY_THRESHOLD,
   PAKISTAN_CITIES,
-  PlacedOrder,
   STANDARD_DELIVERY_FEE,
 } from '../data/catalog';
-import { api, AuthUser } from '../lib/api';
+import type { PlacedOrder } from '../data/catalog';
+import { api } from '../lib/api';
+import type { AuthUser } from '../lib/api';
 import { WhatsAppIcon } from './Icons';
 import { SmartImage } from './SmartImage';
-import { CartEntry } from './StoreOverlays';
+import type { CartEntry } from './StoreOverlays';
 
 interface CartPageProps {
   items: CartEntry[];

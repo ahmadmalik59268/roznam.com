@@ -3,16 +3,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { Check } from 'lucide-react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
-import {
-  ALL_PRODUCTS,
-  CategoryItem,
-  PlacedOrder,
-  ProductItem,
-} from './data/catalog';
-import { api, AuthUser, setAuthToken } from './lib/api';
+import { ALL_PRODUCTS } from './data/catalog';
+import type { CategoryItem, PlacedOrder, ProductItem } from './data/catalog';
+import { api, setAuthToken } from './lib/api';
+import type { AuthUser } from './lib/api';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { CategorySection } from './components/CategorySection';
@@ -24,10 +21,17 @@ import { ShopCatalogView } from './components/ShopCatalogView';
 import { ProductDetailPage } from './components/ProductDetailPage';
 import { CartPage, CheckoutPage } from './components/CartAndCheckoutPages';
 import { AccountPage, CustomizedSuitsPage, InfoPage } from './components/AccountAndInfoPages';
-import { CartDrawer, CartEntry, SearchModal } from './components/StoreOverlays';
-import { AuthPage, AuthTab } from './components/AuthPage';
-import { AdminDashboard } from './components/AdminDashboard';
-import { AdminPortalPage } from './components/AdminPortalPage';
+import { CartDrawer, SearchModal } from './components/StoreOverlays';
+import type { CartEntry } from './components/StoreOverlays';
+import { AuthPage } from './components/AuthPage';
+import type { AuthTab } from './components/AuthPage';
+
+const AdminDashboard = lazy(() =>
+  import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
+);
+const AdminPortalPage = lazy(() =>
+  import('./components/AdminPortalPage').then((m) => ({ default: m.AdminPortalPage }))
+);
 
 type PageView =
   | 'home'
@@ -337,20 +341,28 @@ export default function App() {
   if (view === 'admin') {
     return (
       <MotionConfig reducedMotion="user">
-        {currentUser?.role === 'admin' ? (
-          <AdminDashboard
-            currentUser={currentUser}
-            onExitToStore={navigateHome}
-            onLogout={handleLogout}
-            onCatalogMutated={fetchLiveCatalog}
-            onNotify={showToast}
-          />
-        ) : (
-          <AdminPortalPage
-            onAdminAuthenticated={(user, token) => handleAuthSuccess(user, token, true)}
-            onBackToStore={navigateHome}
-          />
-        )}
+        <Suspense
+          fallback={
+            <div className="min-h-screen bg-[#f6f4fa] flex items-center justify-center text-xs font-bold text-[#38035e]">
+              Loading Rooznam Admin...
+            </div>
+          }
+        >
+          {currentUser?.role === 'admin' ? (
+            <AdminDashboard
+              currentUser={currentUser}
+              onExitToStore={navigateHome}
+              onLogout={handleLogout}
+              onCatalogMutated={fetchLiveCatalog}
+              onNotify={showToast}
+            />
+          ) : (
+            <AdminPortalPage
+              onAdminAuthenticated={(user, token) => handleAuthSuccess(user, token, true)}
+              onBackToStore={navigateHome}
+            />
+          )}
+        </Suspense>
         <AnimatePresence>
           {toastMessage && (
             <motion.div

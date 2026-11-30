@@ -21,8 +21,7 @@ interface WhatsAppAndFooterProps {
   onOpenCartPage: () => void;
   onOpenCheckoutPage: () => void;
   onOpenAccountTab: (tab: 'track' | 'orders' | 'wishlist') => void;
-  onOpenAuth: (tab?: 'login' | 'signup' | 'admin') => void;
-  onOpenAdmin: () => void;
+  onOpenAuth: (tab?: 'login' | 'signup') => void;
   onOpenInfoPage: (pageKey: string) => void;
   onGoHome: () => void;
 }
@@ -33,7 +32,6 @@ export function WhatsAppAndFooter({
   onOpenCheckoutPage,
   onOpenAccountTab,
   onOpenAuth,
-  onOpenAdmin,
   onOpenInfoPage,
   onGoHome,
 }: WhatsAppAndFooterProps) {
@@ -324,15 +322,6 @@ export function WhatsAppAndFooter({
                     className="hover:text-[#55157e] transition-colors cursor-pointer"
                   >
                     Sign In / Sign Up
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={onOpenAdmin}
-                    className="font-semibold text-[#55157e] hover:text-[#d91b7e] transition-colors cursor-pointer"
-                  >
-                    Admin Dashboard
                   </button>
                 </li>
               </ul>

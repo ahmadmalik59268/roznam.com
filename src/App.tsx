@@ -27,6 +27,7 @@ import { AccountPage, CustomizedSuitsPage, InfoPage } from './components/Account
 import { CartDrawer, CartEntry, SearchModal } from './components/StoreOverlays';
 import { AuthPage, AuthTab } from './components/AuthPage';
 import { AdminDashboard } from './components/AdminDashboard';
+import { AdminPortalPage } from './components/AdminPortalPage';
 
 type PageView =
   | 'home'
@@ -40,6 +41,11 @@ type PageView =
   | 'auth'
   | 'admin';
 
+function isAdminPath(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/admin';
+}
+
 function loadStored<T>(key: string, fallback: T): T {
   try {
     const raw = window.localStorage.getItem(key);
@@ -51,7 +57,7 @@ function loadStored<T>(key: string, fallback: T): T {
 }
 
 export default function App() {
-  const [view, setView] = useState<PageView>('home');
+  const [view, setView] = useState<PageView>(() => (isAdminPath() ? 'admin' : 'home'));
   const [previousView, setPreviousView] = useState<'home' | 'shop'>('home');
   const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null);
@@ -149,7 +155,22 @@ export default function App() {
     [catalogProducts, wishlistIds]
   );
 
+  useEffect(() => {
+    const handlePopState = () => {
+      if (isAdminPath()) {
+        setView('admin');
+      } else {
+        setView((prev) => (prev === 'admin' ? 'home' : prev));
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
   const navigateHome = () => {
+    if (isAdminPath()) {
+      window.history.pushState({}, '', '/');
+    }
     setView('home');
     setActiveCategoryId(null);
     scrollToTop();
@@ -200,26 +221,13 @@ export default function App() {
     scrollToTop();
   };
 
-  const navigateAdminDashboard = () => {
-    if (currentUser?.role === 'admin') {
-      setView('admin');
-      scrollToTop();
-    } else {
-      navigateAuthPage('admin');
-    }
-  };
-
   const navigateInfoPage = (pageKey: string) => {
     setInfoPageKey(pageKey);
     setView('info');
     scrollToTop();
   };
 
-  const handleAuthSuccess = async (
-    user: AuthUser,
-    token: string,
-    redirectToAdmin = false
-  ) => {
+  const handleAuthSuccess = async (user: AuthUser, token: string, fromAdminRoute = false) => {
     setAuthToken(token);
     setCurrentUser(user);
     showToast(`Welcome, ${user.name}!`);
@@ -240,7 +248,7 @@ export default function App() {
       // ignore if passcode admin has no customer orders
     }
 
-    if (redirectToAdmin && user.role === 'admin') {
+    if (fromAdminRoute && user.role === 'admin') {
       setView('admin');
     } else {
       setAccountTab('orders');
@@ -259,6 +267,9 @@ export default function App() {
     setCurrentUser(null);
     showToast('Signed out successfully');
     if (view === 'admin') {
+      if (isAdminPath()) {
+        window.history.pushState({}, '', '/');
+      }
       setView('home');
     }
     scrollToTop();
@@ -322,17 +333,24 @@ export default function App() {
     navigateShopCategory(category.id);
   };
 
-  // Dedicated full-screen Admin Dashboard mode
-  if (view === 'admin' && currentUser?.role === 'admin') {
+  // Dedicated /admin route (hidden from public storefront UI; accessible directly at /admin)
+  if (view === 'admin') {
     return (
       <MotionConfig reducedMotion="user">
-        <AdminDashboard
-          currentUser={currentUser}
-          onExitToStore={navigateHome}
-          onLogout={handleLogout}
-          onCatalogMutated={fetchLiveCatalog}
-          onNotify={showToast}
-        />
+        {currentUser?.role === 'admin' ? (
+          <AdminDashboard
+            currentUser={currentUser}
+            onExitToStore={navigateHome}
+            onLogout={handleLogout}
+            onCatalogMutated={fetchLiveCatalog}
+            onNotify={showToast}
+          />
+        ) : (
+          <AdminPortalPage
+            onAdminAuthenticated={(user, token) => handleAuthSuccess(user, token, true)}
+            onBackToStore={navigateHome}
+          />
+        )}
         <AnimatePresence>
           {toastMessage && (
             <motion.div
@@ -366,7 +384,6 @@ export default function App() {
           onOpenCart={() => setCartDrawerOpen(true)}
           onOpenAccount={() => navigateAccountPage('orders')}
           onOpenAuth={navigateAuthPage}
-          onOpenAdmin={navigateAdminDashboard}
           onLogout={handleLogout}
           onOpenShopCategory={navigateShopCategory}
           onOpenInfoPage={navigateInfoPage}
@@ -552,7 +569,6 @@ export default function App() {
               }}
               onRemoveWishlist={handleToggleWishlist}
               onOpenAuth={navigateAuthPage}
-              onOpenAdmin={navigateAdminDashboard}
               onLogout={handleLogout}
               onUserUpdated={(u) => {
                 setCurrentUser(u);
@@ -564,7 +580,7 @@ export default function App() {
           {view === 'auth' && (
             <AuthPage
               initialTab={authTab}
-              onAuthSuccess={handleAuthSuccess}
+              onAuthSuccess={(user, token) => handleAuthSuccess(user, token, false)}
               onBackHome={navigateHome}
               onOpenInfoPage={navigateInfoPage}
             />
@@ -585,7 +601,6 @@ export default function App() {
             onOpenCheckoutPage={navigateCheckoutPage}
             onOpenAccountTab={(tab) => navigateAccountPage(tab)}
             onOpenAuth={navigateAuthPage}
-            onOpenAdmin={navigateAdminDashboard}
             onOpenInfoPage={navigateInfoPage}
             onGoHome={navigateHome}
           />

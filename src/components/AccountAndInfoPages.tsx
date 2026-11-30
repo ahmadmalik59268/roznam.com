@@ -3,14 +3,12 @@ import {
   ArrowLeft,
   Check,
   Heart,
-  LayoutDashboard,
   LogIn,
   LogOut,
   Mail,
   MapPin,
   Package,
   Phone,
-  ShieldCheck,
   Sparkles,
   User,
 } from 'lucide-react';
@@ -265,8 +263,7 @@ interface AccountPageProps {
   onSelectProduct: (product: ProductItem) => void;
   onMoveWishlistToBag: (product: ProductItem) => void;
   onRemoveWishlist: (product: ProductItem) => void;
-  onOpenAuth: (tab?: 'login' | 'signup' | 'admin') => void;
-  onOpenAdmin: () => void;
+  onOpenAuth: (tab?: 'login' | 'signup') => void;
   onLogout: () => void;
   onUserUpdated: (user: AuthUser) => void;
 }
@@ -282,7 +279,6 @@ export function AccountPage({
   onMoveWishlistToBag,
   onRemoveWishlist,
   onOpenAuth,
-  onOpenAdmin,
   onLogout,
   onUserUpdated,
 }: AccountPageProps) {
@@ -402,45 +398,23 @@ export function AccountPage({
 
           <div className="flex flex-wrap items-center gap-2.5">
             {currentUser ? (
-              <>
-                {currentUser.role === 'admin' && (
-                  <button
-                    type="button"
-                    onClick={onOpenAdmin}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#38035e] hover:bg-[#520d75] text-white text-xs font-bold shadow-md cursor-pointer"
-                  >
-                    <LayoutDashboard className="w-4 h-4" />
-                    <span>Open Admin Dashboard</span>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={onLogout}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white border border-purple-200 hover:border-rose-300 text-xs font-bold text-gray-700 hover:text-rose-600 cursor-pointer"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>Sign Out</span>
-                </button>
-              </>
+              <button
+                type="button"
+                onClick={onLogout}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white border border-purple-200 hover:border-rose-300 text-xs font-bold text-gray-700 hover:text-rose-600 cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Sign Out</span>
+              </button>
             ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => onOpenAuth('login')}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#520d75] hover:bg-[#3f095c] text-white text-xs font-bold shadow-sm cursor-pointer"
-                >
-                  <LogIn className="w-3.5 h-3.5" />
-                  <span>Sign In / Sign Up</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenAuth('admin')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white border border-[#38035e] text-[#38035e] hover:bg-[#faf5fd] text-xs font-bold cursor-pointer"
-                >
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>Admin Panel</span>
-                </button>
-              </>
+              <button
+                type="button"
+                onClick={() => onOpenAuth('login')}
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#520d75] hover:bg-[#3f095c] text-white text-xs font-bold shadow-sm cursor-pointer"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Sign In / Sign Up</span>
+              </button>
             )}
           </div>
         </div>
@@ -456,20 +430,9 @@ export function AccountPage({
                   {currentUser.name.slice(0, 1).toUpperCase()}
                 </div>
                 <div>
-                  <div className="flex items-center gap-2">
-                    <p className="text-sm sm:text-base font-extrabold text-[#38035e]">
-                      {currentUser.name}
-                    </p>
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${
-                        currentUser.role === 'admin'
-                          ? 'bg-[#38035e] text-white'
-                          : 'bg-purple-50 text-[#520d75]'
-                      }`}
-                    >
-                      {currentUser.role}
-                    </span>
-                  </div>
+                  <p className="text-sm sm:text-base font-extrabold text-[#38035e]">
+                    {currentUser.name}
+                  </p>
                   <p className="text-xs text-gray-500">
                     {currentUser.email}
                     {currentUser.phone ? ` · ${currentUser.phone}` : ''} · {currentUser.city}

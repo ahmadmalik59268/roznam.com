@@ -1,12 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   ChevronDown,
-  LayoutDashboard,
   LogIn,
   LogOut,
   Menu,
   Search,
-  ShieldCheck,
   ShoppingBag,
   User,
   X,
@@ -25,8 +23,7 @@ interface HeaderProps {
   onOpenSearch: () => void;
   onOpenCart: () => void;
   onOpenAccount: () => void;
-  onOpenAuth: (tab?: 'login' | 'signup' | 'admin') => void;
-  onOpenAdmin: () => void;
+  onOpenAuth: (tab?: 'login' | 'signup') => void;
   onLogout: () => void;
   onOpenShopCategory: (categoryId: string | null) => void;
   onOpenInfoPage: (pageKey: string) => void;
@@ -60,7 +57,6 @@ export function Header({
   onOpenCart,
   onOpenAccount,
   onOpenAuth,
-  onOpenAdmin,
   onLogout,
   onOpenShopCategory,
   onOpenInfoPage,
@@ -204,19 +200,8 @@ export function Header({
             </a>
           </div>
 
-          {/* Right: Action Icons (Admin chip when admin, Account, Search, Shopping Bag) */}
+          {/* Right: Action Icons (Account, Search, Shopping Bag) */}
           <div className="flex items-center justify-end space-x-2.5 sm:space-x-4 text-gray-700">
-            {currentUser?.role === 'admin' && (
-              <button
-                type="button"
-                onClick={onOpenAdmin}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#38035e] hover:bg-[#520d75] text-white text-[11px] font-bold transition-colors cursor-pointer"
-              >
-                <LayoutDashboard className="w-3.5 h-3.5" />
-                <span>Admin</span>
-              </button>
-            )}
-
             <button
               type="button"
               onClick={currentUser ? onOpenAccount : () => onOpenAuth('login')}
@@ -225,7 +210,7 @@ export function Header({
                   ? `${currentUser.name} account and orders`
                   : 'Sign in or create account'
               }
-              title={currentUser ? `${currentUser.name} (${currentUser.role})` : 'Sign in / Sign up'}
+              title={currentUser ? currentUser.name : 'Sign in / Sign up'}
               className="relative p-1.5 hover:text-[#55157e] transition-colors cursor-pointer rounded-full hover:bg-[#faf5fd]"
             >
               <User className="w-[18px] h-[18px] sm:w-5 sm:h-5 stroke-[1.8]" />
@@ -455,9 +440,9 @@ export function Header({
                   </div>
                 </div>
 
-                {/* Account & Admin Portal Section */}
+                {/* Account Section */}
                 <div className="border-t border-gray-100 mt-5 pt-5 space-y-2">
-                  <p className="text-xs font-extrabold text-gray-900 mb-2">Account &amp; Portal</p>
+                  <p className="text-xs font-extrabold text-gray-900 mb-2">Account</p>
                   {currentUser ? (
                     <div className="space-y-2">
                       <div className="p-3 rounded-xl bg-[#faf5fd] border border-purple-100">
@@ -477,19 +462,6 @@ export function Header({
                         <User className="w-4 h-4 text-[#55157e]" />
                         <span>My Account &amp; Orders</span>
                       </button>
-                      {currentUser.role === 'admin' && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSidebarOpen(false);
-                            onOpenAdmin();
-                          }}
-                          className="w-full flex items-center gap-2 py-2.5 px-3 rounded-xl bg-[#38035e] text-white text-xs font-bold cursor-pointer"
-                        >
-                          <LayoutDashboard className="w-4 h-4" />
-                          <span>Open Admin Dashboard</span>
-                        </button>
-                      )}
                       <button
                         type="button"
                         onClick={() => {
@@ -514,17 +486,6 @@ export function Header({
                       >
                         <LogIn className="w-4 h-4" />
                         <span>Sign In / Sign Up</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSidebarOpen(false);
-                          onOpenAuth('admin');
-                        }}
-                        className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-[#38035e] text-[#38035e] hover:bg-[#faf5fd] text-xs font-bold cursor-pointer"
-                      >
-                        <ShieldCheck className="w-4 h-4" />
-                        <span>Admin Dashboard</span>
                       </button>
                     </div>
                   )}
